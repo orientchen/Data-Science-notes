@@ -27,6 +27,14 @@ weights = [value / total for value in exponentials]
 
 This calculation is **softmax**. Subtracting the maximum shifts the scores to `[-2.0, -2.0, 0.0, -1.0]`. The shift keeps the exponentials numerically stable and leaves the final weights unchanged. Exponentiating and dividing by their sum produces positive weights that add up to 1.
 
+### Worked calculation for `not`
+
+1. The score for `not` is `2.0`, which is also the maximum score. Its exponential is `exp(2.0 - 2.0) = 1.0`.
+2. The four exponentials for `coffee`, `was`, `not`, and `good` are approximately `[0.1353, 0.1353, 1.0000, 0.3679]`. Their total is approximately `1.6385`.
+3. For `not`, the list comprehension divides `1.0000` by that total. Its attention weight is approximately **`1.0000 / 1.6385 = 0.6103`**.
+
+The comprehension repeats the division for each token using the same total. The loop variable `value` here is an entry in `exponentials`. The separate `values` list is used in the next step to compute the weighted sum.
+
 | Token | Score | Attention weight (rounded) | Value |
 | --- | ---: | ---: | ---: |
 | coffee | 0.0 | 0.083 | 0.0 |
