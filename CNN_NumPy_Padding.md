@@ -1,37 +1,39 @@
-# CNN 示例中的 NumPy 补零
+# Zero Padding with NumPy in the CNN Demo
 
-在 [CNN_Demo.ipynb](CNN_Demo.ipynb) 中，这行代码给每张图片的四周补一圈零。
+In [CNN_Demo.ipynb](CNN_Demo.ipynb), this line adds a one-pixel border of zeros around each image.
 
 ```python
 padded = np.pad(batch, ((0, 0), (1, 1), (1, 1)))
 ```
 
-`batch` 的形状是 `(图片数量, 高度, 宽度)`。每一对参数表示在对应维度的 **前面和后面** 各补多少。这里 `np.pad` 默认用零填充。
+The shape of `batch` is `(number of images, height, width)`. Each pair tells NumPy how much padding to add **before** and **after** the corresponding axis. By default, NumPy fills the added entries with zeros.
 
-| 维度 | 参数 | 含义 |
+| Axis | Padding | Effect |
 | --- | --- | --- |
-| 图片数量 | `(0, 0)` | 在这批图片的开头和结尾各加 0 张 |
-| 图片高度 | `(1, 1)` | 在每张图片的上面和下面各加一行零 |
-| 图片宽度 | `(1, 1)` | 在每张图片的左边和右边各加一列零 |
+| Number of images | `(0, 0)` | Keeps the number of images the same |
+| Height | `(1, 1)` | Adds one row of zeros above and below each image |
+| Width | `(1, 1)` | Adds one column of zeros to the left and right of each image |
 
-## 为什么第一对是 `(0, 0)`？
+## Why is the first pair `(0, 0)`?
 
-假设 `batch.shape` 是 `(5, 8, 8)`，表示 5 张 8 × 8 的图片。原代码只给每张图片的四周补零，结果是 `(5, 10, 10)`。
+The notebook starts with one 8 × 8 image. The expression `image[None]` gives it a batch axis, so its shape becomes `(1, 8, 8)`. Padding just the height and width gives `(1, 10, 10)`.
 
-**如果第一对也写成 `(1, 1)`，NumPy 就会在这批图片的开头和结尾各加一整张全零图片。** 因为高度和宽度也补了零，每张新增的全零图片都是 10 × 10，整个数组的形状会变成 `(7, 10, 10)`。
+**If you change the first pair to `(1, 1)`, NumPy adds one all-zero image before the original image and one after it.** The result is now `(3, 10, 10)`. The same rule applies to larger batches. For example, a batch of five images would grow to seven.
 
 ```python
 import numpy as np
 
-batch = np.ones((5, 8, 8), dtype=int)
+batch = np.ones((1, 8, 8), dtype=int)
 
 spatial_only = np.pad(batch, ((0, 0), (1, 1), (1, 1)))
-print(spatial_only.shape)  # (5, 10, 10)
+print(spatial_only.shape)  # (1, 10, 10)
 
 all_axes = np.pad(batch, ((1, 1), (1, 1), (1, 1)))
-print(all_axes.shape)  # (7, 10, 10)
+print(all_axes.shape)  # (3, 10, 10)
 assert np.all(all_axes[0] == 0)
 assert np.all(all_axes[-1] == 0)
 ```
 
-在 CNN 示例中，补零之后的 10 × 10 图片用 3 × 3 滤波器以步幅 1 滑动。每个方向有 `10 - 3 + 1 = 8` 个位置，因此每个滤波器仍然为每张原图生成一个 8 × 8 的特征图。
+## Why does the output stay 8 × 8?
+
+A 3 × 3 filter moves one pixel at a time (stride 1) across the padded 10 × 10 image. It fits at `10 - 3 + 1 = 8` positions in each direction, so each filter produces an **8 × 8 feature map**. The filter slides within each image, so the notebook uses `(0, 0)` on the batch axis even when processing multiple images.
