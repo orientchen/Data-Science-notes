@@ -36,6 +36,17 @@ This calculation is **softmax**. Subtracting the maximum shifts the scores to `[
 
 ## 3. Combine the values
 
+Multiply each attention weight in the table by the value in the same row.
+
+| Token | Weight × value | Contribution |
+| --- | --- | ---: |
+| coffee | `0.083 × 0.0` | `0.000` |
+| was | `0.083 × 0.0` | `0.000` |
+| not | `0.610 × (−1.0)` | `−0.610` |
+| good | `0.225 × (+1.0)` | `+0.225` |
+
+Adding the four contributions gives `0.000 + 0.000 − 0.610 + 0.225 = −0.385` using the rounded weights in the table. The code below uses the full-precision weights and displays `−0.386` when rounded to three decimal places.
+
 ```python
 mixed_value = sum(weight * value for weight, value in zip(weights, values))
 
@@ -43,7 +54,7 @@ print(f"Weighted sum: {mixed_value:.3f}")
 assert abs(sum(weights) - 1) < 1e-10
 ```
 
-The **key** helps determine how much weight a token receives. The **value** is what the token contributes after its weight is applied. Here, **coffee** and **was** have nonzero weights, but their values are zero. Using the unrounded weights, the weighted sum is approximately **−0.386**. This is the new contextual feature for **good** in this toy calculation. The assertion checks the sum of the unrounded weights within a small floating-point tolerance.
+The **key** helps determine how much weight a token receives. The **value** is what the token contributes after its weight is applied. Here, **coffee** and **was** have nonzero weights, but their values are zero. The weighted sum is the new contextual feature for **good** in this toy calculation. The assertion checks the sum of the unrounded weights within a small floating-point tolerance.
 
 ## Why is it called self-attention?
 
